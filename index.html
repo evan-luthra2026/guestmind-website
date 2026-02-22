@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GuestMind.ai — The AI That Turns Every Guest Into Revenue</title>
+<meta name="description" content="GuestMind.ai is the AI agent that messages every hotel guest at the perfect moment — driving revenue, replacing concierge busywork, and making every stay feel personal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #0a0a0f;
+  color: #e8e4df;
+  line-height: 1.7;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== VARIABLES ===== */
+:root {
+  --gold: #c9a96e;
+  --gold-light: #dfc495;
+  --gold-dark: #a8854a;
+  --navy: #0a0a0f;
+  --navy-light: #12121a;
+  --navy-card: #15151f;
+  --text: #e8e4df;
+  --text-dim: #9a958e;
+  --text-bright: #ffffff;
+  --max-w: 1200px;
+  --section-pad: clamp(80px, 10vw, 140px);
+}
+
+/* ===== UTILITIES ===== */
+.container { max-width: var(--max-w); margin: 0 auto; padding: 0 24px; }
+.gold { color: var(--gold); }
+.serif { font-family: 'Playfair Display', Georgia, serif; }
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+@keyframes typing {
+  0% { width: 0; }
+  100% { width: 100%; }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 0.15s; }
+.reveal-delay-2 { transition-delay: 0.3s; }
+.reveal-delay-3 { transition-delay: 0.45s; }
+.reveal-delay-4 { transition-delay: 0.6s; }
+
+/* ===== NAV ===== */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  padding: 20px 0;
+  transition: all 0.4s ease;
+  background: transparent;
+}
+nav.scrolled {
+  background: rgba(10, 10, 15, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(201, 169, 110, 0.1);
+}
+nav .container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text-bright);
+  text-decoration: none;
+  letter-spacing: -0.02em;
+}
+.logo span { color: var(--gold); }
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  list-style: none;
+}
+.nav-links a {
+  color: var(--text-dim);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: color 0.3s;
+  letter-spacing: 0.02em;
+}
+.nav-links a:hover { color: var(--gold); }
+.nav-cta {
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  color: #0a0a0f !important;
+  padding: 10px 24px;
+  border-radius: 6px;
+  font-weight: 600 !important;
+  transition: transform 0.3s, box-shadow 0.3s !important;
+}
+.nav-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px rgba(201, 169, 110, 0.3);
+}
+.mobile-toggle {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 4px;
+}
+.mobile-toggle span {
+  display: block;
+  width: 24px;
+  height: 2px;
+  background: var(--text);
+  transition: all 0.3s;
+}
+
+/* ===== HERO ===== */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding: 120px 0 80px;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 800px;
+  height: 800px;
+  background: radial-gradient(circle, rgba(201, 169, 110, 0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201, 169, 110, 0.2), transparent);
+}
+.hero .container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+}
+.hero-content { animation: fadeUp 1s ease; }
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1px solid rgba(201, 169, 110, 0.3);
+  border-radius: 100px;
+  font-size: 0.8rem;
+  color: var(--gold);
+  margin-bottom: 32px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.hero-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  animation: pulse 2s infinite;
+}
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  line-height: 1.15;
+  font-weight: 600;
+  color: var(--text-bright);
+  margin-bottom: 24px;
+  letter-spacing: -0.02em;
+}
+.hero h1 em {
+  font-style: italic;
+  color: var(--gold);
+}
+.hero-sub {
+  font-size: 1.125rem;
+  color: var(--text-dim);
+  max-width: 500px;
+  margin-bottom: 40px;
+  line-height: 1.8;
+}
+.hero-ctas {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 32px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  color: #0a0a0f;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: all 0.3s;
+  border: none;
+  cursor: pointer;
+  letter-spacing: 0.01em;
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(201, 169, 110, 0.35);
+}
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 32px;
+  background: transparent;
+  color: var(--gold);
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-radius: 8px;
+  text-decoration: none;
+  border: 1px solid rgba(201, 169, 110, 0.4);
+  transition: all 0.3s;
+  cursor: pointer;
+}
+.btn-secondary:hover {
+  background: rgba(201, 169, 110, 0.08);
+  border-color: var(--gold);
+}
+.hero-stats {
+  display: flex;
+  gap: 40px;
+  margin-top: 48px;
+  padding-top: 32px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.hero-stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--gold);
+}
+.hero-stat-label {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 4px;
+}
+
+/* ===== WHATSAPP MOCKUP ===== */
+.phone-mockup {
+  animation: fadeUp 1s ease 0.3s both;
+  display: flex;
+  justify-content: center;
+}
+.phone-frame {
+  width: 320px;
+  background: #1a1a2e;
+  border-radius: 32px;
+  padding: 12px;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(201, 169, 110, 0.15);
+  animation: float 6s ease-in-out infinite;
+}
+.phone-screen {
+  background: #0b141a;
+  border-radius: 22px;
+  overflow: hidden;
+}
+.wa-header {
+  background: #1f2c34;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.wa-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #0a0a0f;
+}
+.wa-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #e9edef;
+}
+.wa-status {
+  font-size: 0.7rem;
+  color: #8696a0;
+}
+.wa-chat {
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 360px;
+}
+.wa-msg {
+  max-width: 85%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  opacity: 0;
+  animation: fadeUp 0.5s ease forwards;
+}
+.wa-msg.hotel {
+  background: #005c4b;
+  color: #e9edef;
+  align-self: flex-start;
+  border-bottom-left-radius: 2px;
+}
+.wa-msg.guest {
+  background: #1f2c34;
+  color: #e9edef;
+  align-self: flex-end;
+  border-bottom-right-radius: 2px;
+}
+.wa-msg:nth-child(1) { animation-delay: 0.8s; }
+.wa-msg:nth-child(2) { animation-delay: 2s; }
+.wa-msg:nth-child(3) { animation-delay: 3.2s; }
+.wa-msg:nth-child(4) { animation-delay: 4.4s; }
+.wa-msg:nth-child(5) { animation-delay: 5.6s; }
+.wa-msg:nth-child(6) { animation-delay: 6.8s; }
+.wa-time {
+  font-size: 0.6rem;
+  color: rgba(255,255,255,0.4);
+  float: right;
+  margin: 4px 0 -4px 12px;
+}
+
+/* ===== CREDIBILITY ===== */
+.credibility {
+  padding: 80px 0;
+  border-bottom: 1px solid rgba(201, 169, 110, 0.08);
+}
+.credibility-card {
+  background: linear-gradient(135deg, rgba(201, 169, 110, 0.06) 0%, rgba(201, 169, 110, 0.02) 100%);
+  border: 1px solid rgba(201, 169, 110, 0.15);
+  border-radius: 16px;
+  padding: 48px;
+  display: flex;
+  gap: 40px;
+  align-items: center;
+}
+.credibility-avatar {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Playfair Display', serif;
+  font-size: 2.5rem;
+  font-weight: 600;
+  color: #0a0a0f;
+}
+.credibility blockquote {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.25rem;
+  font-style: italic;
+  color: var(--text);
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+.credibility cite {
+  font-style: normal;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.9rem;
+  color: var(--text-dim);
+}
+.credibility cite strong {
+  color: var(--gold);
+  font-weight: 600;
+}
+.cred-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.cred-tag {
+  padding: 4px 12px;
+  border-radius: 100px;
+  background: rgba(201, 169, 110, 0.1);
+  color: var(--gold-light);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* ===== SECTION SHARED ===== */
+section { padding: var(--section-pad) 0; }
+.section-label {
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--gold);
+  margin-bottom: 16px;
+}
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 600;
+  color: var(--text-bright);
+  margin-bottom: 20px;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.section-sub {
+  font-size: 1.1rem;
+  color: var(--text-dim);
+  max-width: 600px;
+  line-height: 1.8;
+}
+.section-header {
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto 64px;
+}
+.section-header .section-sub {
+  margin: 0 auto;
+}
+
+/* ===== PROBLEM ===== */
+.problem { border-bottom: 1px solid rgba(201, 169, 110, 0.08); }
+.problem-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 24px;
+  margin-top: 48px;
+}
+.problem-card {
+  background: var(--navy-card);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 12px;
+  padding: 32px;
+  transition: all 0.3s;
+}
+.problem-card:hover {
+  border-color: rgba(201, 169, 110, 0.2);
+  transform: translateY(-4px);
+}
+.problem-icon {
+  font-size: 2rem;
+  margin-bottom: 16px;
+}
+.problem-card h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-bright);
+  margin-bottom: 8px;
+}
+.problem-card p {
+  font-size: 0.9rem;
+  color: var(--text-dim);
+}
+.problem-stat {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  color: #e74c3c;
+  font-weight: 600;
+}
+
+/* ===== HOW IT WORKS ===== */
+.how-it-works { background: var(--navy-light); }
+.timeline {
+  position: relative;
+  max-width: 800px;
+  margin: 0 auto;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 28px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--gold), rgba(201, 169, 110, 0.1));
+}
+.timeline-item {
+  display: flex;
+  gap: 32px;
+  margin-bottom: 48px;
+  position: relative;
+}
+.timeline-dot {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--navy);
+  border: 2px solid var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--gold);
+  z-index: 1;
+}
+.timeline-content {
+  padding-top: 8px;
+}
+.timeline-content h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-bright);
+  margin-bottom: 8px;
+}
+.timeline-msg {
+  background: #005c4b;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border-bottom-left-radius: 2px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  margin: 12px 0;
+  max-width: 480px;
+  color: #e9edef;
+}
+.timeline-result {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: rgba(201, 169, 110, 0.1);
+  border-radius: 100px;
+  color: var(--gold);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* ===== INTELLIGENCE ===== */
+.intelligence {
+  border-bottom: 1px solid rgba(201, 169, 110, 0.08);
+}
+.intel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 20px;
+  margin-top: 48px;
+}
+.intel-card {
+  background: var(--navy-card);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 12px;
+  padding: 28px;
+  display: flex;
+  gap: 16px;
+  transition: all 0.3s;
+}
+.intel-card:hover {
+  border-color: rgba(201, 169, 110, 0.2);
+  transform: translateY(-2px);
+}
+.intel-emoji {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(201, 169, 110, 0.08);
+  border-radius: 12px;
+}
+.intel-card h4 {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--gold-light);
+  margin-bottom: 6px;
+}
+.intel-card p {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+
+/* ===== USE CASES ===== */
+.use-cases { background: var(--navy-light); }
+.use-cases-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+.use-case-card {
+  background: var(--navy);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 16px;
+  padding: 40px 32px;
+  text-align: center;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.use-case-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-dark));
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.use-case-card:hover::before { opacity: 1; }
+.use-case-card:hover { transform: translateY(-4px); }
+.use-case-icon {
+  font-size: 2.5rem;
+  margin-bottom: 20px;
+}
+.use-case-card h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
+  color: var(--text-bright);
+  margin-bottom: 12px;
+}
+.use-case-card p {
+  font-size: 0.9rem;
+  color: var(--text-dim);
+  line-height: 1.7;
+}
+
+/* ===== NUMBERS ===== */
+.numbers {
+  border-bottom: 1px solid rgba(201, 169, 110, 0.08);
+}
+.numbers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+.number-card {
+  text-align: center;
+  padding: 40px 24px;
+  background: var(--navy-card);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 12px;
+  transition: all 0.3s;
+}
+.number-card:hover {
+  border-color: rgba(201, 169, 110, 0.2);
+}
+.number-before {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+.number-old {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  color: #666;
+  text-decoration: line-through;
+  margin-bottom: 8px;
+}
+.number-new {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.5rem;
+  font-weight: 600;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+.number-label {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+/* ===== PRICING ===== */
+.pricing { background: var(--navy-light); }
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+}
+.price-card {
+  background: var(--navy);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 16px;
+  padding: 32px 24px;
+  text-align: center;
+  transition: all 0.3s;
+  position: relative;
+}
+.price-card.featured {
+  border-color: var(--gold);
+  box-shadow: 0 0 40px rgba(201, 169, 110, 0.1);
+}
+.price-card.featured::before {
+  content: 'Most Popular';
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  color: #0a0a0f;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 4px 16px;
+  border-radius: 100px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.price-card:hover { transform: translateY(-4px); }
+.price-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem;
+  color: var(--text-bright);
+  margin-bottom: 4px;
+}
+.price-for {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  margin-bottom: 20px;
+}
+.price-amount {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.5rem;
+  font-weight: 600;
+  color: var(--gold);
+}
+.price-period {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  margin-bottom: 20px;
+}
+.price-card .btn-primary, .price-card .btn-secondary {
+  width: 100%;
+  justify-content: center;
+  padding: 12px;
+  font-size: 0.85rem;
+}
+
+/* ===== FAQ ===== */
+.faq { border-bottom: 1px solid rgba(201, 169, 110, 0.08); }
+.faq-list {
+  max-width: 700px;
+  margin: 0 auto;
+}
+.faq-item {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.faq-q {
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 24px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  text-align: left;
+}
+.faq-q h3 {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text-bright);
+  padding-right: 20px;
+}
+.faq-q span {
+  color: var(--gold);
+  font-size: 1.5rem;
+  transition: transform 0.3s;
+  flex-shrink: 0;
+}
+.faq-item.open .faq-q span { transform: rotate(45deg); }
+.faq-a {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease, padding 0.4s ease;
+}
+.faq-item.open .faq-a {
+  max-height: 300px;
+  padding-bottom: 24px;
+}
+.faq-a p {
+  font-size: 0.9rem;
+  color: var(--text-dim);
+  line-height: 1.8;
+}
+
+/* ===== FINAL CTA ===== */
+.final-cta {
+  text-align: center;
+  background: linear-gradient(180deg, var(--navy-light) 0%, var(--navy) 100%);
+  position: relative;
+  overflow: hidden;
+}
+.final-cta::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(201, 169, 110, 0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+.final-cta .section-title {
+  max-width: 600px;
+  margin: 0 auto 16px;
+}
+.final-cta .section-sub {
+  max-width: 500px;
+  margin: 0 auto 40px;
+  text-align: center;
+}
+.final-cta .hero-ctas {
+  justify-content: center;
+}
+
+/* ===== FOOTER ===== */
+footer {
+  padding: 48px 0;
+  border-top: 1px solid rgba(201, 169, 110, 0.08);
+}
+footer .container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.footer-left p {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  margin-top: 8px;
+}
+.footer-right {
+  text-align: right;
+}
+.footer-right a {
+  color: var(--gold);
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+.footer-right p {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .hero .container {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .hero-sub { margin: 0 auto 40px; }
+  .hero-ctas { justify-content: center; }
+  .hero-stats { justify-content: center; }
+  .phone-frame { width: 280px; }
+  .nav-links { display: none; }
+  .nav-links.open {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: rgba(10, 10, 15, 0.98);
+    padding: 24px;
+    border-bottom: 1px solid rgba(201, 169, 110, 0.1);
+  }
+  .mobile-toggle { display: flex; }
+  .credibility-card {
+    flex-direction: column;
+    text-align: center;
+    padding: 32px;
+  }
+  .use-cases-grid { grid-template-columns: 1fr; }
+  .numbers-grid { grid-template-columns: 1fr; }
+  .intel-grid { grid-template-columns: 1fr; }
+  .pricing-grid { grid-template-columns: 1fr; max-width: 320px; margin: 0 auto; }
+  .timeline::before { left: 20px; }
+  .timeline-dot { width: 40px; height: 40px; font-size: 1rem; }
+}
+@media (max-width: 480px) {
+  .hero h1 { font-size: 2rem; }
+  .hero-stats { flex-direction: column; gap: 20px; }
+  .hero-ctas { flex-direction: column; }
+  .btn-primary, .btn-secondary { width: 100%; justify-content: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="container">
+    <a href="#" class="logo">Guest<span>Mind</span>.ai</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#how">How It Works</a></li>
+      <li><a href="#intelligence">AI Intelligence</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#demo" class="nav-cta">Book a Demo</a></li>
+    </ul>
+    <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-badge">AI-Powered Guest Revenue</div>
+      <h1>Your guests are waiting to hear from you. <em>Most hotels never say the right thing.</em></h1>
+      <p class="hero-sub">GuestMind is the AI agent that messages every guest at the perfect moment — driving revenue, replacing concierge busywork, and making every stay feel personal.</p>
+      <div class="hero-ctas">
+        <a href="#demo" class="btn-primary">Book a Demo →</a>
+        <a href="#how" class="btn-secondary">See How It Works</a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-num">98%</div>
+          <div class="hero-stat-label">Open Rate</div>
+        </div>
+        <div>
+          <div class="hero-stat-num">5-10x</div>
+          <div class="hero-stat-label">ROI Month 1</div>
+        </div>
+        <div>
+          <div class="hero-stat-num">&lt;48h</div>
+          <div class="hero-stat-label">Go Live</div>
+        </div>
+      </div>
+    </div>
+    <div class="phone-mockup">
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <div class="wa-header">
+            <div class="wa-avatar">GM</div>
+            <div>
+              <div class="wa-name">The Grand Hotel ✨</div>
+              <div class="wa-status">online</div>
+            </div>
+          </div>
+          <div class="wa-chat">
+            <div class="wa-msg hotel">Hi Sarah! 👋 We're excited to welcome you on Friday. Here's your check-in info and WiFi code. Celebrating anything special this trip? 🎉<span class="wa-time">10:32</span></div>
+            <div class="wa-msg guest">Yes! It's our 5th anniversary! 💕<span class="wa-time">10:34</span></div>
+            <div class="wa-msg hotel">Congratulations! 🥂 We'd love to make it special. Our spa has a couples' package available Friday — deep tissue massage + champagne. 15% off for you. Shall I book it?<span class="wa-time">10:34</span></div>
+            <div class="wa-msg guest">Omg yes please! That sounds perfect 😍<span class="wa-time">10:35</span></div>
+            <div class="wa-msg hotel">Done! Couples Spa booked for 4pm Friday. Champagne will be chilled. See you soon, Sarah! ✨<span class="wa-time">10:35</span></div>
+            <div class="wa-msg guest">This is the best hotel ever 🙌<span class="wa-time">10:36</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CREDIBILITY -->
+<section class="credibility reveal">
+  <div class="container">
+    <div class="credibility-card">
+      <div class="credibility-avatar">E</div>
+      <div>
+        <blockquote>"I've spent 1,000+ nights in hotels across 100+ countries. I know exactly what's missing. A guest who feels known spends more, stays longer, and comes back. That's what GuestMind delivers."</blockquote>
+        <cite><strong>Evan Luthra</strong> — Founder</cite>
+        <div class="cred-tags">
+          <span class="cred-tag">Forbes 30 Under 30</span>
+          <span class="cred-tag">700+ Tech Investments</span>
+          <span class="cred-tag">Marriott Ambassador Elite</span>
+          <span class="cred-tag">2M+ Followers</span>
+          <span class="cred-tag">100+ Countries</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="problem">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">The Problem</div>
+      <h2 class="section-title">You're leaving hundreds of dollars per guest on the table. <span class="gold">Every night.</span></h2>
+    </div>
+    <div class="problem-grid">
+      <div class="problem-card reveal">
+        <div class="problem-icon">📧</div>
+        <div class="problem-stat">15%</div>
+        <h3>Pre-arrival emails</h3>
+        <p>Open rate. Deleted before the guest lands. Your welcome message never gets read.</p>
+      </div>
+      <div class="problem-card reveal reveal-delay-1">
+        <div class="problem-icon">🛎️</div>
+        <div class="problem-stat">50%</div>
+        <h3>Guests never approach</h3>
+        <p>Your concierge desk. Understaffed, intimidating for modern travelers.</p>
+      </div>
+      <div class="problem-card reveal reveal-delay-2">
+        <div class="problem-icon">💰</div>
+        <div class="problem-stat">2-5%</div>
+        <h3>Upsell conversion</h3>
+        <p>A tent card on the nightstand nobody reads. Your spa has openings. Nobody knows.</p>
+      </div>
+      <div class="problem-card reveal reveal-delay-3">
+        <div class="problem-icon">⭐</div>
+        <div class="problem-stat">3-5%</div>
+        <h3>Post-stay reviews</h3>
+        <p>Response rate. Mass emails feel like spam. Your best reviews never get written.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works" id="how">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">How It Works</div>
+      <h2 class="section-title">The right message at the <span class="gold">right moment.</span></h2>
+      <p class="section-sub">GuestMind connects to your PMS, learns your property, and engages every guest via WhatsApp and SMS throughout their entire journey.</p>
+    </div>
+    <div class="timeline">
+      <div class="timeline-item reveal">
+        <div class="timeline-dot">1</div>
+        <div class="timeline-content">
+          <h3>Pre-Arrival — 48h Before Check-in</h3>
+          <div class="timeline-msg">"Hi Sarah! We're excited to welcome you on Friday. Here's your check-in info, parking details, and WiFi code. Celebrating anything special this trip? 🎉"</div>
+          <div class="timeline-result">✓ Guest feels expected. Upsell window opens.</div>
+        </div>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="timeline-dot">2</div>
+        <div class="timeline-content">
+          <h3>Smart Upselling — During Stay</h3>
+          <div class="timeline-msg">"Settling in? Our spa has a 4pm opening today — the deep tissue massage is our guests' #1 pick. Book now for 15% off. Shall I reserve it?"</div>
+          <div class="timeline-result">✓ $150 spa booking. Zero staff effort.</div>
+        </div>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="timeline-dot">3</div>
+        <div class="timeline-content">
+          <h3>AI Concierge — 24/7</h3>
+          <div class="timeline-msg">"Pool's open until 10pm tonight! Towels are by the entrance. Want me to reserve two loungers? ☀️"</div>
+          <div class="timeline-result">✓ Instant answers. No hold music.</div>
+        </div>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="timeline-dot">4</div>
+        <div class="timeline-content">
+          <h3>Post-Stay — 2h After Checkout</h3>
+          <div class="timeline-msg">"Thank you for staying with us, Sarah! We loved having you. Mind leaving a quick review? ⭐ — and here's 15% off your next stay."</div>
+          <div class="timeline-result">✓ 4x more reviews. Higher rebooking.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI GUEST INTELLIGENCE -->
+<section class="intelligence" id="intelligence">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">AI Guest Intelligence</div>
+      <h2 class="section-title">Your AI knows your guests better than your <span class="gold">best concierge.</span></h2>
+      <p class="section-sub">Before check-in, GuestMind researches every guest — Google, LinkedIn, Instagram — and builds a rich profile. The guest never shares a thing. The AI just knows.</p>
+    </div>
+    <div class="intel-grid">
+      <div class="intel-card reveal">
+        <div class="intel-emoji">🍷</div>
+        <div>
+          <h4>Wine blogger detected</h4>
+          <p>AI suggests the sommelier's private tasting. Guest delighted, Instagram story posted.</p>
+        </div>
+      </div>
+      <div class="intel-card reveal reveal-delay-1">
+        <div class="intel-emoji">💍</div>
+        <div>
+          <h4>10th anniversary (social media)</h4>
+          <p>Champagne + rose petals + couples spa package offered automatically.</p>
+        </div>
+      </div>
+      <div class="intel-card reveal reveal-delay-2">
+        <div class="intel-emoji">🧘</div>
+        <div>
+          <h4>Yoga instructor</h4>
+          <p>Morning wellness class + spa + healthy dining recommendations sent pre-arrival.</p>
+        </div>
+      </div>
+      <div class="intel-card reveal reveal-delay-3">
+        <div class="intel-emoji">🎉</div>
+        <div>
+          <h4>Just got promoted (LinkedIn)</h4>
+          <p>Congratulatory note + celebratory upgrade offer. Guest feels like a VIP.</p>
+        </div>
+      </div>
+      <div class="intel-card reveal reveal-delay-4">
+        <div class="intel-emoji">📸</div>
+        <div>
+          <h4>Food influencer — 50K followers</h4>
+          <p>Chef's table invite. Great content for your property's exposure too.</p>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:48px;" class="reveal">
+      <p style="color:var(--text-dim);font-size:0.9rem;max-width:500px;margin:0 auto;">No competitor does this. It would take a concierge 15-20 minutes per guest manually. GuestMind does it in seconds — for every guest, every time.</p>
+    </div>
+  </div>
+</section>
+
+<!-- USE CASES -->
+<section class="use-cases">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">Built For</div>
+      <h2 class="section-title">Hotels. Restaurants. <span class="gold">Airbnbs.</span></h2>
+      <p class="section-sub">One platform for every hospitality business. No phased rollout. Live from day one.</p>
+    </div>
+    <div class="use-cases-grid">
+      <div class="use-case-card reveal">
+        <div class="use-case-icon">🏨</div>
+        <h3>Hotels</h3>
+        <p>From boutique to chain. Upsell spa, dining, upgrades. Replace concierge busywork. Drive $2,000-5,000/month in incremental revenue.</p>
+      </div>
+      <div class="use-case-card reveal reveal-delay-1">
+        <div class="use-case-icon">🍽️</div>
+        <h3>Restaurants</h3>
+        <p>Turn every reservation into a premium experience. Pre-visit specials, wine pairing suggestions, post-visit reviews. Higher average check.</p>
+      </div>
+      <div class="use-case-card reveal reveal-delay-2">
+        <div class="use-case-icon">🏡</div>
+        <h3>Airbnbs & STRs</h3>
+        <p>Automated guest messaging at scale. Check-in instructions, local recommendations, review requests. Manage 10 or 100 properties effortlessly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NUMBERS -->
+<section class="numbers">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">The Numbers</div>
+      <h2 class="section-title">Results that <span class="gold">pay for themselves.</span></h2>
+    </div>
+    <div class="numbers-grid">
+      <div class="number-card reveal">
+        <div class="number-before">Message open rate</div>
+        <div class="number-old">15-20%</div>
+        <div class="number-new">98%</div>
+        <div class="number-label">WhatsApp vs Email</div>
+      </div>
+      <div class="number-card reveal reveal-delay-1">
+        <div class="number-before">Upsell Conversion</div>
+        <div class="number-old">2-5%</div>
+        <div class="number-new">15-25%</div>
+        <div class="number-label">Contextual, timed right</div>
+      </div>
+      <div class="number-card reveal reveal-delay-2">
+        <div class="number-before">Ancillary Revenue</div>
+        <div class="number-old">$5-10</div>
+        <div class="number-new">$25-50</div>
+        <div class="number-label">Per guest per stay</div>
+      </div>
+      <div class="number-card reveal">
+        <div class="number-before">Response Time</div>
+        <div class="number-old">5-15 min</div>
+        <div class="number-new">&lt;30s</div>
+        <div class="number-label">AI concierge, always on</div>
+      </div>
+      <div class="number-card reveal reveal-delay-1">
+        <div class="number-before">Post-Stay Reviews</div>
+        <div class="number-old">3-5%</div>
+        <div class="number-new">20-35%</div>
+        <div class="number-label">Response rate</div>
+      </div>
+      <div class="number-card reveal reveal-delay-2">
+        <div class="number-before">Staff Hours Saved</div>
+        <div class="number-old">—</div>
+        <div class="number-new">80-120</div>
+        <div class="number-label">Hours per month</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">Pricing</div>
+      <h2 class="section-title">Pricing that <span class="gold">pays for itself.</span></h2>
+      <p class="section-sub">Average hotel sees 5-10x ROI in month one. AI Guest Intelligence included in every plan.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card reveal">
+        <div class="price-name">Starter</div>
+        <div class="price-for">Boutique hotels, &lt;100 rooms</div>
+        <div class="price-amount">$299</div>
+        <div class="price-period">/month</div>
+        <a href="#demo" class="btn-secondary">Start Pilot</a>
+      </div>
+      <div class="price-card featured reveal reveal-delay-1">
+        <div class="price-name">Professional</div>
+        <div class="price-for">Full-service, 100-300 rooms</div>
+        <div class="price-amount">$599</div>
+        <div class="price-period">/month</div>
+        <a href="#demo" class="btn-primary">Book a Demo</a>
+      </div>
+      <div class="price-card reveal reveal-delay-2">
+        <div class="price-name">Enterprise</div>
+        <div class="price-for">Large properties & chains</div>
+        <div class="price-amount">$999</div>
+        <div class="price-period">/month</div>
+        <a href="#demo" class="btn-secondary">Contact Us</a>
+      </div>
+      <div class="price-card reveal reveal-delay-3">
+        <div class="price-name">Restaurant</div>
+        <div class="price-for">Individual restaurants</div>
+        <div class="price-amount">$149</div>
+        <div class="price-period">/month</div>
+        <a href="#demo" class="btn-secondary">Start Pilot</a>
+      </div>
+      <div class="price-card reveal reveal-delay-4">
+        <div class="price-name">Airbnb / STR</div>
+        <div class="price-for">Property managers, 10+ listings</div>
+        <div class="price-amount">$199</div>
+        <div class="price-period">/month</div>
+        <a href="#demo" class="btn-secondary">Start Pilot</a>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:32px;" class="reveal">
+      <p style="color:var(--text-dim);font-size:0.85rem;">Plus 10-15% revenue share on AI-attributed upsells — we only win when you win.</p>
+      <p style="color:var(--text-dim);font-size:0.8rem;margin-top:8px;">No setup fees · Live in 48 hours · Cancel anytime</p>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">FAQ</div>
+      <h2 class="section-title">Frequently asked <span class="gold">questions.</span></h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item reveal">
+        <button class="faq-q"><h3>Will guests know it's AI?</h3><span>+</span></button>
+        <div class="faq-a"><p>GuestMind speaks in your hotel's voice and brand personality. Guests experience it as your concierge team — warm, knowledgeable, always available. No "I'm an AI" disclaimers unless you want them.</p></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q"><h3>What if a guest asks something the AI can't handle?</h3><span>+</span></button>
+        <div class="faq-a"><p>Automatic handoff to your team via the dashboard. Average escalation rate: less than 5%.</p></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q"><h3>How does the AI know so much about my guests?</h3><span>+</span></button>
+        <div class="faq-a"><p>GuestMind's AI Guest Intelligence researches every guest before arrival using publicly available information — Google, LinkedIn, Instagram, news. It builds a profile of their interests, profession, and milestones, then uses this to personalize every interaction.</p></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q"><h3>Do we need to change our PMS?</h3><span>+</span></button>
+        <div class="faq-a"><p>No. GuestMind integrates with Opera, Mews, Cloudbeds, Guesty, Hostaway, and others. No PMS? We work with CSV uploads too.</p></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q"><h3>What about guest privacy?</h3><span>+</span></button>
+        <div class="faq-a"><p>Full GDPR compliance. Guests opt in via your existing booking flow. Data encrypted, never sold, deleted on request.</p></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q"><h3>How fast can we go live?</h3><span>+</span></button>
+        <div class="faq-a"><p>48 hours from signup to first guest message. Connect your PMS (15 min), customize your voice and offers (30 min), and you're live.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta" id="demo">
+  <div class="container">
+    <div class="section-label reveal">Get Started</div>
+    <h2 class="section-title reveal">Stop leaving revenue on the <span class="gold">nightstand.</span></h2>
+    <p class="section-sub reveal">Every night, your guests would happily spend more — on the spa, the restaurant, the upgrade. They just need someone to ask them the right way, at the right time.</p>
+    <div class="hero-ctas reveal">
+      <a href="mailto:hello@guestmind.ai?subject=Book a Demo" class="btn-primary">Book a Demo →</a>
+      <a href="mailto:hello@guestmind.ai?subject=Start Free Pilot" class="btn-secondary">Start Free Pilot</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-left">
+      <a href="#" class="logo">Guest<span>Mind</span>.ai</a>
+      <p>The AI that turns every guest into revenue.</p>
+    </div>
+    <div class="footer-right">
+      <a href="mailto:hello@guestmind.ai">hello@guestmind.ai</a>
+      <p>Founded by Evan Luthra · Forbes 30 Under 30</p>
+      <p style="margin-top:8px;">© 2026 GuestMind.ai. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Nav scroll
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// Mobile menu
+document.getElementById('mobileToggle').addEventListener('click', () => {
+  document.getElementById('navLinks').classList.toggle('open');
+});
+
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// FAQ
+document.querySelectorAll('.faq-q').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const item = btn.parentElement;
+    document.querySelectorAll('.faq-item').forEach(i => { if (i !== item) i.classList.remove('open'); });
+    item.classList.toggle('open');
+  });
+});
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('navLinks').classList.remove('open');
+    }
+  });
+});
+</script>
+</body>
+</html>
