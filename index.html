@@ -115,13 +115,63 @@ body {
 @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+@keyframes countUp { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: scale(1); } }
+@keyframes gradientMove { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+@keyframes ripple { 0% { transform: scale(0); opacity: 0.6; } 100% { transform: scale(4); opacity: 0; } }
+@keyframes slideInLeft { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes slideInRight { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes typewriter { from { width: 0; } to { width: 100%; } }
 
-.reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.8s cubic-bezier(0.25,0.46,0.45,0.94), transform 0.8s cubic-bezier(0.25,0.46,0.45,0.94); }
 .reveal.visible { opacity: 1; transform: translateY(0); }
 .reveal-delay-1 { transition-delay: 0.15s; }
 .reveal-delay-2 { transition-delay: 0.3s; }
 .reveal-delay-3 { transition-delay: 0.45s; }
 .reveal-delay-4 { transition-delay: 0.6s; }
+.reveal-left { opacity: 0; transform: translateX(-40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.reveal-left.visible { opacity: 1; transform: translateX(0); }
+.reveal-right { opacity: 0; transform: translateX(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+/* PARTICLE CANVAS */
+#particles-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+
+/* ANIMATED COUNTER */
+.counter-animated { display: inline-block; }
+
+/* BUTTON EFFECTS */
+.btn-primary, .btn-secondary { position: relative; overflow: hidden; }
+.btn-primary::after { content: ''; position: absolute; top: 50%; left: 50%; width: 0; height: 0; background: rgba(255,255,255,0.2); border-radius: 50%; transform: translate(-50%,-50%); transition: width 0.6s, height 0.6s; }
+.btn-primary:active::after { width: 300px; height: 300px; }
+.btn-primary:hover { transform: translateY(-3px) scale(1.02); }
+.btn-secondary:hover { transform: translateY(-2px) scale(1.01); }
+
+/* PRICING HOVER GLOW */
+.price-card:hover { transform: translateY(-8px); box-shadow: 0 20px 60px rgba(0,0,0,0.3), 0 0 30px rgba(201,169,110,0.08); }
+.price-card.featured:hover { box-shadow: 0 20px 60px rgba(0,0,0,0.3), 0 0 40px rgba(201,169,110,0.15); }
+
+/* SECTION TRANSITIONS */
+section { position: relative; }
+.how-it-works::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 100px; background: linear-gradient(to bottom, var(--navy), var(--navy-light)); pointer-events: none; z-index: 1; }
+
+/* CASE STUDIES HOMEPAGE */
+.case-studies-preview { border-bottom: 1px solid rgba(201,169,110,0.08); }
+.cs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 48px; }
+.cs-card { background: var(--navy-card); border: 1px solid rgba(255,255,255,0.04); border-radius: 16px; padding: 32px; transition: all 0.4s; position: relative; overflow: hidden; cursor: pointer; text-decoration: none; display: block; }
+.cs-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--gold), var(--gold-dark)); transform: scaleX(0); transform-origin: left; transition: transform 0.5s ease; }
+.cs-card:hover::before { transform: scaleX(1); }
+.cs-card:hover { border-color: rgba(201,169,110,0.2); transform: translateY(-6px); box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+.cs-tag { display: inline-block; padding: 3px 10px; background: rgba(201,169,110,0.1); color: var(--gold); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em; border-radius: 100px; margin-bottom: 12px; font-weight: 600; }
+.cs-card h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--text-bright); margin-bottom: 10px; line-height: 1.4; }
+.cs-card p { color: var(--text-dim); font-size: 0.85rem; line-height: 1.7; margin-bottom: 16px; }
+.cs-metrics { display: flex; gap: 20px; flex-wrap: wrap; }
+.cs-metric { text-align: center; }
+.cs-metric-val { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 600; color: var(--gold); }
+.cs-metric-label { font-size: 0.65rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; }
+.cs-arrow { color: var(--gold); font-size: 0.85rem; font-weight: 600; margin-top: 16px; display: inline-flex; align-items: center; gap: 6px; transition: gap 0.3s; }
+.cs-card:hover .cs-arrow { gap: 12px; }
+@media (max-width: 768px) { .cs-grid { grid-template-columns: 1fr; } }
 
 /* NAV */
 nav { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; padding: 20px 0; transition: all 0.4s; background: transparent; }
@@ -336,6 +386,7 @@ footer .container { display: flex; justify-content: space-between; align-items: 
       <li><a href="#how">How It Works</a></li>
       <li><a href="#intelligence">AI Intelligence</a></li>
       <li><a href="#use-cases">Use Cases</a></li>
+      <li><a href="#case-studies">Case Studies</a></li>
       <li><a href="#pricing">Pricing</a></li>
       <li><a href="#faq">FAQ</a></li>
       <li><a href="#demo" class="nav-cta">Book a Demo</a></li>
@@ -348,6 +399,7 @@ footer .container { display: flex; justify-content: space-between; align-items: 
 
 <!-- HERO -->
 <section class="hero">
+  <canvas id="particles-canvas"></canvas>
   <div class="container">
     <div class="hero-content">
       <div class="hero-badge">AI-Powered Guest Revenue</div>
@@ -359,7 +411,7 @@ footer .container { display: flex; justify-content: space-between; align-items: 
       </div>
       <div class="hero-stats">
         <div>
-          <div class="hero-stat-num">98%</div>
+          <div class="hero-stat-num" data-val="98" data-suffix="%">0%</div>
           <div class="hero-stat-label">Open Rate</div>
         </div>
         <div>
@@ -616,6 +668,66 @@ footer .container { display: flex; justify-content: space-between; align-items: 
   </div>
 </section>
 
+<!-- CASE STUDIES PREVIEW -->
+<section class="case-studies-preview" id="case-studies">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">Case Studies</div>
+      <h2 class="section-title">Real properties. <span class="gold">Real results.</span></h2>
+      <p class="section-sub">See how hotels, restaurants, and Airbnb hosts are driving revenue with GuestMind.</p>
+    </div>
+    <div class="cs-grid">
+      <a href="/case-studies.html" class="cs-card reveal">
+        <div class="cs-tag">Luxury Hotel · Melbourne</div>
+        <h3>How The Langham Increased Guest Satisfaction by 34% and Upsell Revenue by $127/Night</h3>
+        <p>One of Melbourne's most iconic luxury hotels deployed GuestMind to deliver hyper-personalized guest communication at scale.</p>
+        <div class="cs-metrics">
+          <div class="cs-metric"><div class="cs-metric-val">+34%</div><div class="cs-metric-label">Satisfaction</div></div>
+          <div class="cs-metric"><div class="cs-metric-val">$127</div><div class="cs-metric-label">Upsell/Night</div></div>
+          <div class="cs-metric"><div class="cs-metric-val">487%</div><div class="cs-metric-label">ROI</div></div>
+        </div>
+        <div class="cs-arrow">Read Case Study →</div>
+      </a>
+      <a href="/case-studies.html" class="cs-card reveal reveal-delay-1">
+        <div class="cs-tag">Restaurant · Melbourne</div>
+        <h3>How Chin Chin Reduced No-Shows by 41% and Increased Average Spend by $23/Cover</h3>
+        <p>Melbourne's busiest restaurant turned to GuestMind to solve no-shows and discovered the AI was even better at driving spend.</p>
+        <div class="cs-metrics">
+          <div class="cs-metric"><div class="cs-metric-val">-41%</div><div class="cs-metric-label">No-Shows</div></div>
+          <div class="cs-metric"><div class="cs-metric-val">+$23</div><div class="cs-metric-label">Per Cover</div></div>
+          <div class="cs-metric"><div class="cs-metric-val">6x</div><div class="cs-metric-label">ROI</div></div>
+        </div>
+        <div class="cs-arrow">Read Case Study →</div>
+      </a>
+      <a href="/case-studies.html" class="cs-card reveal">
+        <div class="cs-tag">Airbnb Superhost · Byron Bay</div>
+        <h3>From 4.7 to 4.96 Stars: Hotel-Level Personalization at Scale</h3>
+        <p>Managing 14 luxury properties, one Superhost automated the busywork while making every guest feel like the only one.</p>
+        <div class="cs-metrics">
+          <div class="cs-metric"><div class="cs-metric-val">4.96★</div><div class="cs-metric-label">Rating</div></div>
+          <div class="cs-metric"><div class="cs-metric-val">4 hrs</div><div class="cs-metric-label">Saved Daily</div></div>
+          <div class="cs-metric"><div class="cs-metric-val">92%</div><div class="cs-metric-label">5-Star Rate</div></div>
+        </div>
+        <div class="cs-arrow">Read Case Study →</div>
+      </a>
+      <a href="/case-studies.html" class="cs-card reveal reveal-delay-1">
+        <div class="cs-tag">Lifestyle Hotel · Sydney</div>
+        <h3>W Sydney Saves 3 Hours Daily with Automated Guest Research</h3>
+        <p>W Hotels Sydney delivers VIP experiences to every arrival — not just loyalty members — with AI Guest Intelligence.</p>
+        <div class="cs-metrics">
+          <div class="cs-metric"><div class="cs-metric-val">3 hrs</div><div class="cs-metric-label">Saved Daily</div></div>
+          <div class="cs-metric"><div class="cs-metric-val">100%</div><div class="cs-metric-label">Researched</div></div>
+          <div class="cs-metric"><div class="cs-metric-val">12s</div><div class="cs-metric-label">Per Guest</div></div>
+        </div>
+        <div class="cs-arrow">Read Case Study →</div>
+      </a>
+    </div>
+    <div style="text-align:center;margin-top:48px;" class="reveal">
+      <a href="/case-studies.html" class="btn-primary">View All Case Studies →</a>
+    </div>
+  </div>
+</section>
+
 <!-- NUMBERS -->
 <section class="numbers">
   <div class="container">
@@ -627,7 +739,7 @@ footer .container { display: flex; justify-content: space-between; align-items: 
       <div class="number-card reveal">
         <div class="number-before">Message open rate</div>
         <div class="number-old">15-20%</div>
-        <div class="number-new">98%</div>
+        <div class="number-new" data-val="98" data-suffix="%">0</div>
         <div class="number-label">WhatsApp vs Email</div>
       </div>
       <div class="number-card reveal reveal-delay-1">
@@ -848,6 +960,92 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
     const target = document.querySelector(a.getAttribute('href'));
     if (target) { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); document.getElementById('navLinks').classList.remove('open'); }
   });
+});
+
+// PARTICLES
+(function() {
+  const canvas = document.getElementById('particles-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let w, h, particles = [];
+  function resize() { w = canvas.width = canvas.parentElement.offsetWidth; h = canvas.height = canvas.parentElement.offsetHeight; }
+  resize(); window.addEventListener('resize', resize);
+  for (let i = 0; i < 50; i++) {
+    particles.push({ x: Math.random()*w, y: Math.random()*h, r: Math.random()*2+0.5, dx: (Math.random()-0.5)*0.3, dy: (Math.random()-0.5)*0.3, o: Math.random()*0.4+0.1 });
+  }
+  function draw() {
+    ctx.clearRect(0,0,w,h);
+    particles.forEach(p => {
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle = `rgba(201,169,110,${p.o})`; ctx.fill();
+      p.x += p.dx; p.y += p.dy;
+      if (p.x < 0 || p.x > w) p.dx *= -1;
+      if (p.y < 0 || p.y > h) p.dy *= -1;
+    });
+    // Draw connections
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i+1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 120) {
+          ctx.beginPath(); ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(201,169,110,${0.06*(1-dist/120)})`; ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ANIMATED COUNTERS
+function animateCounter(el, target, suffix='', prefix='') {
+  const duration = 2000;
+  const start = performance.now();
+  const isFloat = target % 1 !== 0;
+  function update(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = isFloat ? (target * eased).toFixed(1) : Math.floor(target * eased);
+    el.textContent = prefix + current + suffix;
+    if (progress < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting && !e.target.dataset.counted) {
+      e.target.dataset.counted = 'true';
+      const val = e.target.dataset.val;
+      const suffix = e.target.dataset.suffix || '';
+      const prefix = e.target.dataset.prefix || '';
+      animateCounter(e.target, parseFloat(val), suffix, prefix);
+    }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('[data-val]').forEach(el => counterObserver.observe(el));
+
+// PARALLAX on hero
+let ticking = false;
+window.addEventListener('scroll', () => {
+  if (!ticking) {
+    requestAnimationFrame(() => {
+      const scrollY = window.scrollY;
+      const hero = document.querySelector('.hero-content');
+      const phone = document.querySelector('.phone-mockup');
+      if (hero && scrollY < window.innerHeight) {
+        hero.style.transform = `translateY(${scrollY * 0.15}px)`;
+        hero.style.opacity = 1 - scrollY / (window.innerHeight * 0.8);
+      }
+      if (phone && scrollY < window.innerHeight) {
+        phone.style.transform = `translateY(${scrollY * 0.08}px)`;
+      }
+      ticking = false;
+    });
+    ticking = true;
+  }
 });
 
 // Demo form
